@@ -1,0 +1,126 @@
+---
+article:
+    publishedTime: "2026-10-19T15:15:45-07:00"
+    modifiedTime: "2026-10-19T15:15:45-07:00"
+    authors: ["Violet Monserate", "Thomas Oh", "Benjamin Vargas", "John Phillip Custodio"]
+    section: Hackathon Projects
+    tags: ["python", "fastapi", "mongodb", "claude", "elevenlabs", "railway"]
+layout: '@components/MarkdownProjectLayout.astro'
+title: Tumbleweed
+description: SMS and voice-based access to food resources for people living in rural food deserts
+seoDescription: Tumbleweed is an SMS- and voice-based chatbot that helps people in rural food deserts find nearby food resources, assistance programs, and community events over low-connectivity networks.
+image:
+    src: "@assets/tumbleweed/tumbleweed.jpg"
+    alt: "Screenshot of the Tumbleweed website's homepage, showing a nav bar and an example of the chat interface."
+startDate: '2026-10'
+finishDate: '2026-10'
+icons: ["python", "fastapi", "claude", "mongodb", "railway", "github"]
+---
+
+import {YouTube} from 'astro-embed';
+
+<YouTube id="LJJnHVFHfuw" posterQuality="max"/>
+
+---
+
+## Overview
+
+Everyone deserves to know where they can find food, regardless of their level of access to technology. Tumbleweed is an SMS- and voice-based chatbot that connects people in food deserts to nearby food resources, assistance programs, and community events without requiring an app, browser, or fast internet connection.
+
+The project was created for DubHacks 2026. Half of our team was raised near rural areas of Washington where food security and reliable connectivity are genuine concerns. Residents may still rely on 3G service, making traditional search engines and web-based chatbots painfully slow. Tumbleweed moves the complexity into the cloud so users only need to send and read a quick text or voice message.
+
+## The Problem
+
+People in rural and underserved communities can struggle to find food quickly because:
+
+- Food banks, farmers' markets, and assistance programs can be difficult to discover.
+- Search engines and heavy web applications are frustrating to use over slow connections.
+- Food assistance programs such as SNAP, WIC, and free school meals can be difficult to understand or apply for.
+- Language barriers can make it harder for immigrants and other underserved residents to find resources in their communities.
+
+Tumbleweed focuses on adults in rural American communities, including farmers, service workers, forestry and mining workers, tradespeople, and lower-income residents. It also supports younger immigrant users who may have limited access to their own language communities and local resources.
+
+## What Tumbleweed Does
+
+Users can text or call Tumbleweed to:
+
+1. Find nearby food banks, farmers' markets, and other food resources with distances and relevant details.
+2. Learn about and get help navigating federal assistance programs such as SNAP, WIC, and free school meals.
+3. Get recipe ideas from a list of ingredients, including recipes that reflect familiar cultural foods.
+4. Receive automated reminders about community events, food bank distributions, and farmers' markets.
+5. Ask questions in their preferred language and receive concise, respectful responses.
+
+The directory can also be maintained with verified, region-specific information so responses are more accurate than an unaided language model's general knowledge.
+
+## How We Built It
+
+Tumbleweed is designed around one constraint: people living in rural food deserts with low connectivity cannot rely on heavy web apps, mobile downloads, or loading screens over 3G networks. Each layer handles as much processing as possible before the user receives a response.
+
+### Message Layer: Photon
+
+Photon bridges iMessage and SMS directly to the backend. When a user texts Tumbleweed's phone number, Photon captures the incoming message and forwards its payload to a backend webhook. This gives users a familiar interface without requiring them to learn a new app.
+
+### Python Backend: FastAPI and Railway
+
+The Python FastAPI backend is deployed on Railway to handle live Photon webhook events. When a message arrives, the backend retrieves the user's context from MongoDB, including their last six messages, preferred language, and saved ZIP code or county. Returning users do not need to repeat their location every time they ask a question.
+
+### AI Layer: Claude API
+
+Claude handles conversation and personalization, but it is constrained by the application's verified data and response requirements:
+
+- It cannot invent a food bank, address, phone number, or other local resource; it must use tool calls to query the verified database.
+- It detects and mirrors the user's language.
+- It can generate culturally familiar recipes from lists of pantry ingredients.
+- Responses are concise, warm, respectful, and free of unnecessary jargon, staying under 300 characters when possible.
+
+### Database Layer: MongoDB Atlas
+
+MongoDB Atlas stores USDA SNAP Retailer Locator data, ZIP code centroids, and hand-curated rural food resources across Adams County and Ferry County, Washington. When a user sends a town name or ZIP code, Tumbleweed resolves it to coordinates and uses geospatial aggregation to calculate driving distances.
+
+Queries can filter results by open days, SNAP acceptance, distance, and curator-provided notes. This lets Claude provide useful local information without treating generated text as a source of truth.
+
+### Voice Accessibility: ElevenLabs
+
+For users who prefer or require audio, the backend sends generated responses to ElevenLabs to create natural-sounding speech in the user's language. The resulting voice response is dispatched through Photon so the user can hear the information within seconds.
+
+## User Journey
+
+1. A user texts or calls Tumbleweed with a question, location, or list of ingredients.
+2. Tumbleweed acknowledges the request so the user knows their message was received.
+3. The backend restores the user's saved context and searches verified regional data.
+4. Claude turns the results into a concise, personalized response.
+5. Tumbleweed sends the answer as a text message or voice response.
+
+The result is an experience that feels as simple as asking a trusted neighbor, without making the user wait for a web page to load.
+
+## My Contributions
+
+As a more seasoned developer with additional education in areas relevant to this project, I acted as Project Manager and helped keep the team on track during development. I ensured that we practiced user-centered design iteration and helped architect and diagram the technology stack so both the text and voice interfaces could access place and event data consistently.
+
+I also handled technical details involving ElevenLabs webhooks to ensure the voice interface remained stateful and used valid, up-to-date geospatial data. This included building with FastAPI and ensuring that Railway exposed reliable HTTP endpoints for ElevenLabs to use in its response workflow.
+
+## Challenges
+
+We had to learn and integrate several unfamiliar technologies under tight time constraints. Connecting a persistent messaging pipeline with Photon, deploying a Python backend on Railway, and coordinating Claude tool calling, ElevenLabs voice synthesis, and MongoDB geospatial queries required substantial trial, error, and teamwork.
+
+The project also required us to prioritize real-world constraints over flashy features. Every extra interaction would be especially costly for a user on a slow connection, so we kept the interface direct while moving the complicated work into the backend.
+
+## What We Learned
+
+Building for a vulnerable and constrained user base means designing around their actual environment. Low connectivity, language barriers, and unfamiliarity with technology all shaped Tumbleweed's architecture. We learned that a technically complex backend can still produce an effortless user experience when the user only needs to send and read a text or voice message.
+
+## What's Next
+
+Our next step is to scale the curated geospatial data from Washington counties to food deserts nationwide. We also plan to launch automated SMS reminders for local farmers' markets and food bank distributions.
+
+To keep Tumbleweed accessible to end users, we hope to build a sustainable funding model through community partnerships, municipal grants, and sponsorships with regional food banks and civic organizations.
+
+## Links
+
+- [Tumbleweed](https://www.tumbleweed.health/)
+- [Resource directory](https://directory.tumbleweed.health/directory)
+- [Directory maintenance tools](https://maintain.tumbleweed.health/maintain)
+- [Tumbleweed GitHub repository](https://github.com/Viodbrain/tumbleweed)
+- [Tumbleweed Health GitHub repository](https://github.com/ctrl-vi/tumbleweed.health)
+- [Figma presentation](https://www.figma.com/deck/0rO1HOJvZ9XSAnCs9puWia)
+- [Submission repository](https://github.com/Viodbrain/tumbleweed-submissions)
